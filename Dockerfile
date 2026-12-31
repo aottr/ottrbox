@@ -1,6 +1,6 @@
 # Base node image with common tools installed
-FROM node:22-alpine AS base
-RUN apk add --no-cache curl caddy su-exec openssl
+FROM node:24-alpine AS base
+RUN apk upgrade --no-cache && apk add --no-cache curl su-exec openssl
 
 # Stage 1: Frontend dependencies
 FROM base AS frontend-dependencies
@@ -36,8 +36,12 @@ RUN npm run build && npm prune --omit=dev
 FROM base AS runner
 ENV NODE_ENV=docker
 
-# Delete default node user
-RUN deluser --remove-home node
+# Delete the default node user and the package managers, which are only needed to build
+RUN deluser --remove-home node && \
+    rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
+
+COPY --from=caddy:2-alpine /usr/bin/caddy /usr/bin/caddy
 
 WORKDIR /opt/app/frontend
 COPY --from=frontend-builder /opt/app/public ./public

@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import * as fs from "fs";
-import * as sharp from "sharp";
+
+// sharp exports the function itself in CommonJS, but its types only declare a
+// default export.
+const sharp: typeof import("sharp").default = require("sharp");
 
 const IMAGES_PATH = "../frontend/public/img";
 
